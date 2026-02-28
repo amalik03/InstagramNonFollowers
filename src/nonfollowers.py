@@ -1,11 +1,19 @@
 import json
 from pprint import pprint
-following_path = "../assets/following.json"
-followers_path = "../assets/followers_1.json"
+from argparse import ArgumentParser, ArgumentTypeError
+import os
+
+# Take in a file path and check if it's a JSON file
+# Returns the file path if it is a file with .json extension
+def validate_isJson(file_path: str):
+    file_name, file_ext = os.path.splitext(file_path)
+    if file_ext != ".json":
+        raise ArgumentTypeError("File must have a .json extension")
+    return file_path
 
 def load_json(file_path):
     try: 
-        with open(file_path, 'r') as file:
+        with open(file_path, 'r') as file: # Closes the file when its finished, including if an exception is raised
             return json.load(file)
     except FileNotFoundError:
         print(f"Error: File {file_path} does not exist")
@@ -100,11 +108,21 @@ def extract_followers(followers_data) -> list:
     return all_followers
 
 
-# TODO: Add functionality to run this as a script in the command line where you can add the JSON files as arguments
 # TODO: Work on developing a small webpage to list out all Instagram accounts and the links to them to easily unfollow
 def main():
-    following_data = load_json(following_path)
-    followers_data = load_json(followers_path)
+    # Create the ArgumentParser object
+    parser = ArgumentParser()
+
+    # Have it take in two files and validate that they're JSON files
+    parser.add_argument("following_file", type=validate_isJson, help="List of following. Should be located in a file named following.json")
+    parser.add_argument("followers_file", type=validate_isJson, help="List of followers. Should be located in a file named followers_1.json")
+
+    # Retrieve the input at for each command
+    args = parser.parse_args()
+
+    # Take the files and process their data
+    following_data = load_json(args.following_file)
+    followers_data = load_json(args.followers_file)
 
     following = extract_following(following_data)
     followers = extract_followers(followers_data)
@@ -124,13 +142,14 @@ def main():
     print(f"Follower Count: {len(followers)}")
 
     print(f"Number of people that don't follow you back {len(not_following_back)}")
-    # pprint(f"People that don't follow you back {not_following_back}")
+    pprint(f"People that don't follow you back {not_following_back}")
 
-    print(f"Number of people that you don't follow that follow you {len(follower_but_not_following)}")
+    # print(f"Number of people that you don't follow that follow you {len(follower_but_not_following)}")
     # pprint(f"People that don't you don't follow that follow you {follower_but_not_following}")
 
-    print(f"Number of Mutuals {len(mutuals)}")
+    # print(f"Number of Mutuals {len(mutuals)}")
     # pprint(f"Mutuals {mutuals}")
+
 
 if __name__ == "__main__":
     main()
