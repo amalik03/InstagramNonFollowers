@@ -1,0 +1,59 @@
+{% extends "base.html" %} {% block title %}Results{% endblock %} {% block content %}
+<a href="{{ url_for('index') }}" class="text-indigo-300 hover:text-indigo-200">
+  ← Back
+</a>
+
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+
+  <div
+    class="p-0.5 my-8 text-white rounded-xl bg-linear-to-r from-[#FF0369] to-[#8134AF]">
+    <div class="rounded-xl bg-black p-4">
+      <div class="text-sm text-slate-300">Following</div>
+      <div class="text-2xl font-semibold">{{ results.following_count }}</div>
+    </div>
+  </div>
+
+  <div
+    class="p-0.5 my-8 text-white rounded-xl bg-linear-to-r from-[#FF0369] to-[#8134AF]">
+    <div class="rounded-xl bg-black p-4">
+      <div class="text-sm text-slate-300">Followers</div>
+      <div class="text-2xl font-semibold">{{ results.followers_count }}</div>
+    </div>
+  </div>
+  <div
+    class="p-0.5 my-8 text-white rounded-xl bg-linear-to-r from-[#FF0369] to-[#8134AF]">
+    <div class="rounded-xl bg-black p-4">
+      <div class="text-sm text-slate-300">Not following back</div>
+      <div class="text-2xl font-semibold">
+        {{ results.not_following_back_count }}
+      </div>
+    </div>
+  </div>
+</div>
+
+  <div class="mt-6 rounded-2xl border border-white/10 bg-white/5 p-6">
+    <h2 class="text-lg font-semibold mb-3">
+      People you follow who don’t follow you back
+    </h2>
+
+    {% if results.not_following_back_count == 0 %}
+    <p class="text-slate-300">Looks like everyone follows you back 🎉</p>
+    {% else %}
+    <ol class="space-y-2 list-decimal list-inside">
+      {% for handle in results.not_following_back %}
+      <li class="flex items-center justify-between gap-3">
+        <span class="font-medium">{{ handle }}</span>
+        <a
+          class="text-indigo-300 hover:text-indigo-200 text-sm"
+          href="https://www.instagram.com/{{ handle }}/"
+          target="_blank"
+          rel="noreferrer">
+          Open profile
+        </a>
+      </li>
+      {% endfor %}
+    </ol>
+    {% endif %}
+  </div>
+  {% endblock %}
+</div>

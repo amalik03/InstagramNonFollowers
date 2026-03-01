@@ -1,6 +1,5 @@
 import json
-from pprint import pprint
-from argparse import ArgumentParser, ArgumentTypeError
+from argparse import ArgumentTypeError
 import os
 
 # Take in a file path and check if it's a JSON file
@@ -13,7 +12,7 @@ def validate_isJson(file_path: str):
 
 def load_json(file_path):
     try: 
-        with open(file_path, 'r') as file: # Closes the file when its finished, including if an exception is raised
+        with open(file_path, 'r') as file: # Closes the file when its finished, including if an exception is raised (Using with is safe)
             return json.load(file)
     except FileNotFoundError:
         print(f"Error: File {file_path} does not exist")
@@ -107,29 +106,15 @@ def extract_followers(followers_data) -> list:
                 all_followers.append(instagram_handle)
     return all_followers
 
+def compute(following_list, followers_list):
+    following = extract_following(following_list)
+    followers = extract_followers(followers_list)
 
-# TODO: Work on developing a small webpage to list out all Instagram accounts and the links to them to easily unfollow
-def main():
-    # Create the ArgumentParser object
-    parser = ArgumentParser()
-
-    # Have it take in two files and validate that they're JSON files
-    parser.add_argument("following_file", type=validate_isJson, help="List of following. Should be located in a file named following.json")
-    parser.add_argument("followers_file", type=validate_isJson, help="List of followers. Should be located in a file named followers_1.json")
-
-    # Retrieve the input at for each command
-    args = parser.parse_args()
-
-    # Take the files and process their data
-    following_data = load_json(args.following_file)
-    followers_data = load_json(args.followers_file)
-
-    following = extract_following(following_data)
-    followers = extract_followers(followers_data)
 
     following_set = set(following)
     followers_set = set(followers)
-    not_following_back = following_set - followers_set
+
+    not_following_back = sorted(following_set - followers_set, key=str.lower)
 
     follower_but_not_following = followers_set - following_set
 
@@ -137,19 +122,13 @@ def main():
 
     # Instagram is adding accounts that no longer exist into account for Following count
     # For a more accurate number, take the following number that is currently shown and subtract it with number of mutuals.
-    print(f"Following Count: {len(following)}")
-
-    print(f"Follower Count: {len(followers)}")
-
-    print(f"Number of people that don't follow you back {len(not_following_back)}")
-    pprint(f"People that don't follow you back {not_following_back}")
-
-    # print(f"Number of people that you don't follow that follow you {len(follower_but_not_following)}")
-    # pprint(f"People that don't you don't follow that follow you {follower_but_not_following}")
-
-    # print(f"Number of Mutuals {len(mutuals)}")
-    # pprint(f"Mutuals {mutuals}")
-
-
-if __name__ == "__main__":
-    main()
+    return {
+        "following_count": len(following_set),
+        "followers_count": len(followers_set),
+        "not_following_back": not_following_back,
+        "not_following_back_count": len(not_following_back),
+        "follower_but_not_following": follower_but_not_following,
+        "follower_but_not_following_count": len(follower_but_not_following),
+        "mutuals": mutuals,
+        "mutuals_count": len(mutuals)
+    }

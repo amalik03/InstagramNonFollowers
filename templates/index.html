@@ -1,0 +1,55 @@
+{% extends "base.html" %} {% block title %}Upload JSON{% endblock %} {% block content
+%} {% if error %}
+<div class="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-red-200">
+  {{ error }}
+</div>
+{% endif %}
+
+<div
+  class="text-white p-0.5 my-8 flex justify-center w-fit mx-auto rounded-xl bg-linear-to-r from-[#FF0369] to-[#8134AF]">
+  <form
+    action="{{ url_for('result') }}"
+    method="post"
+    enctype="multipart/form-data"
+    class="rounded-xl bg-black py-6 px-4 space-y-4">
+    <div class="flex justify-center pb-4">
+      <div class="p-0.5 rounded-xl bg-linear-to-r from-[#FF0369] to-[#8134AF]">
+        <div class="rounded-xl bg-black px-6 py-4 flex flex-col items-center">
+          <label for="following" class="text-lg mb-2 text-[#8134AF]">
+            Following List
+          </label>
+          <input
+            id="following"
+            name="following"
+            type="file"
+            class="file:text-sm file:mr-4 file:rounded-lg file:border-0 file:bg-slate-200 file:px-3 file:py-2 file:text-slate-900 hover:file:bg-white" />
+        </div>
+      </div>
+    </div>
+
+    <div class="flex justify-center pb-4">
+      <div class="p-0.5 rounded-xl bg-linear-to-r from-[#FF0369] to-[#8134AF]">
+        <div class="rounded-xl bg-black px-6 py-4 flex flex-col items-center">
+          <label for="followers" class="text-lg mb-2 text-[#8134AF]"
+            >Followers List</label
+          >
+          <input
+            id="followers"
+            name="followers"
+            type="file"
+            class="file:text-sm file:mr-4 file:rounded-lg file:border-0 file:bg-slate-200 file:px-3 file:py-2 file:text-slate-900 hover:file:bg-white" />
+        </div>
+      </div>
+    </div>
+
+    <div class="flex justify-center">
+      <button
+        class="rounded-xl bg-[#FF0369] px-4 py-2 font-medium hover:bg-[#8134AF]"
+        type="submit">
+        Analyze
+      </button>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

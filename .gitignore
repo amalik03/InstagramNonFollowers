@@ -1,2 +1,4 @@
 /venv
 /assets
+.flaskenv
+node_modules
